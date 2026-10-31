@@ -1,9 +1,6 @@
 package com.eazybytes.eazybytes.controller;
 
-import com.eazybytes.eazybytes.dto.LoginRequestDto;
-import com.eazybytes.eazybytes.dto.LoginResponseDto;
-import com.eazybytes.eazybytes.dto.RegisterRequestDto;
-import com.eazybytes.eazybytes.dto.UserDto;
+import com.eazybytes.eazybytes.dto.*;
 import com.eazybytes.eazybytes.entity.Customer;
 import com.eazybytes.eazybytes.entity.Role;
 import com.eazybytes.eazybytes.repository.CustomerRepository;
@@ -56,6 +53,12 @@ public class AuthController {
             var loggedInUser =(Customer) authentication.getPrincipal();
             BeanUtils.copyProperties(loggedInUser,userDto);
             userDto.setRoles(loggedInUser.getRoles().stream().map(Role::getName).collect(Collectors.joining(",")));
+
+            if (loggedInUser.getAddress() != null) {
+                AddressDto addressDto = new AddressDto();
+                BeanUtils.copyProperties(loggedInUser.getAddress(), addressDto);
+                userDto.setAddress(addressDto);
+            }
 
             String jwt = jwtUtil.generateJwtToken(authentication);
 

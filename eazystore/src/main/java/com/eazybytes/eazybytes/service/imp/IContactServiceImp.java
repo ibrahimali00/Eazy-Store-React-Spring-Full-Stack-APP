@@ -1,9 +1,12 @@
 package com.eazybytes.eazybytes.service.imp;
 
+import com.eazybytes.eazybytes.constansts.ApplicationConstant;
 import com.eazybytes.eazybytes.dto.ContactDto;
+import com.eazybytes.eazybytes.dto.ContactResponseDto;
 import com.eazybytes.eazybytes.dto.ProductDto;
 import com.eazybytes.eazybytes.entity.Contact;
 import com.eazybytes.eazybytes.entity.Product;
+import com.eazybytes.eazybytes.exception.ResourceNotFoundException;
 import com.eazybytes.eazybytes.repository.ContactRepository;
 import com.eazybytes.eazybytes.repository.ProductRepository;
 import com.eazybytes.eazybytes.service.IContactService;
@@ -33,9 +36,36 @@ public class IContactServiceImp implements IContactService {
 
     }
 
+    @Override
+    public List<ContactResponseDto> getAllOpenMessages() {
+       List<Contact> contacts =   contactRepository.findByStatus(ApplicationConstant.OPEN_MESSAGE);
+        return contacts.stream().map(this::mapToContactResponseDTO).collect(Collectors.toList());
+    }
+
+    @Override
+    public void updateMessageStatus(Long contactId, String status) {
+        Contact contact = contactRepository.findById(contactId).orElseThrow(
+                () -> new ResourceNotFoundException("Contact", "ContactID", contactId.toString())
+        );
+        contact.setStatus(status);
+        contactRepository.save(contact);
+    }
+
+    private ContactResponseDto mapToContactResponseDTO(Contact contact) {
+        return new ContactResponseDto(
+                contact.getContactId(),
+                contact.getName(),
+                contact.getEmail(),
+                contact.getMobileNumber(),
+                contact.getMessage(),
+                contact.getStatus()
+        );
+    }
+
     private Contact transformToEntity (ContactDto contactDto) {
         Contact contact = new Contact();
         BeanUtils.copyProperties(contactDto, contact);
+        contact.setStatus(ApplicationConstant.OPEN_MESSAGE);
         return contact;
     }
 

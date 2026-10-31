@@ -22,10 +22,19 @@ import Profile, {
   profileAction,
   profileLoader,
 } from './components/Profile.jsx';
-import Orders from './components/Orders.jsx';
-import AdminOrders from './components/admin/AdminOrders.jsx';
-import Messages from './components/admin/Messages.jsx';
+import Orders, { ordersLoader } from './components/Orders.jsx';
+import AdminOrders, {
+  adminOrdersLoader,
+} from './components/admin/AdminOrders.jsx';
+import Messages, { messagesLoader } from './components/admin/Messages.jsx';
 import Register, { registerAction } from './components/Register.jsx';
+import { loadStripe } from '@stripe/stripe-js';
+import { Elements } from '@stripe/react-stripe-js';
+import OrderSuccess from './components/OrderSuccess.jsx';
+
+const stripePromise = loadStripe(
+  'pk_test_51UVIPWGw66fwO6Pwrz55eDnF2hK3jbLNR4fqTQUPtswRZtg3HzpoKtDywsqvd0rzjdw7yibOuHvevtqo3wO7ho5U00HQGXavlk',
+);
 
 const appRouter = createBrowserRouter([
   {
@@ -79,6 +88,10 @@ const appRouter = createBrowserRouter([
             element: <CheckoutForm />,
           },
           {
+            path: '/order-success',
+            element: <OrderSuccess />,
+          },
+          {
             path: '/profile',
             element: <Profile />,
             loader: profileLoader,
@@ -88,14 +101,17 @@ const appRouter = createBrowserRouter([
           {
             path: '/orders',
             element: <Orders />,
+            loader: ordersLoader,
           },
           {
             path: '/admin/orders',
             element: <AdminOrders />,
+            loader: adminOrdersLoader,
           },
           {
             path: '/admin/messages',
             element: <Messages />,
+            loader: messagesLoader,
           },
         ],
       },
@@ -115,20 +131,22 @@ const initialCartContext = {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <AuthProvider>
-      <CartProvider>
-        <RouterProvider router={appRouter} />
-      </CartProvider>
-    </AuthProvider>
-    <ToastContainer
-      position="top-center"
-      autoClose={3000}
-      hideProgressBar={false}
-      newestOnTop={false}
-      draggable
-      pauseOnHover
-      theme={localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'}
-      transition={Bounce}
-    />
+    <Elements stripe={stripePromise}>
+      <AuthProvider>
+        <CartProvider>
+          <RouterProvider router={appRouter} />
+        </CartProvider>
+      </AuthProvider>
+      <ToastContainer
+        position="top-center"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        draggable
+        pauseOnHover
+        theme={localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'}
+        transition={Bounce}
+      />
+    </Elements>
   </StrictMode>,
 );

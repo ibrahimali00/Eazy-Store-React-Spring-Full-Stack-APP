@@ -72,7 +72,7 @@ export default function Contact() {
           />
           {actionData?.errors?.name && (
             <p className="text-red-500 text-sm mt-1">
-              {actionData?.errors.name}
+              {actionData.errors.name}
             </p>
           )}
         </div>
@@ -94,7 +94,7 @@ export default function Contact() {
             />
             {actionData?.errors?.email && (
               <p className="text-red-500 text-sm mt-1">
-                {actionData?.errors.email}
+                {actionData.errors.email}
               </p>
             )}
           </div>
@@ -116,7 +116,7 @@ export default function Contact() {
             />
             {actionData?.errors?.mobileNumber && (
               <p className="text-red-500 text-sm mt-1">
-                {actionData?.errors.mobileNumber}
+                {actionData.errors.mobileNumber}
               </p>
             )}
           </div>
@@ -137,10 +137,9 @@ export default function Contact() {
             minLength={5}
             maxLength={500}
           ></textarea>
-
           {actionData?.errors?.message && (
             <p className="text-red-500 text-sm mt-1">
-              {actionData?.errors.message}
+              {actionData.errors.message}
             </p>
           )}
         </div>
@@ -163,15 +162,16 @@ export default function Contact() {
 export async function contactAction({ request, params }) {
   const data = await request.formData();
 
-  const contactDetails = {
+  const contactData = {
     name: data.get('name'),
     email: data.get('email'),
     mobileNumber: data.get('mobileNumber'),
     message: data.get('message'),
   };
   try {
-    await apiClient.post('/contacts', contactDetails);
-    return redirect('/home');
+    await apiClient.post('/contacts', contactData);
+    return { success: true };
+    // return redirect("/home");
   } catch (error) {
     if (error.response?.status === 400) {
       return { success: false, errors: error.response?.data };
