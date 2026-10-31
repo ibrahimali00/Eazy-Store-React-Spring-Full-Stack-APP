@@ -2,13 +2,18 @@ import React, { useMemo } from 'react';
 import PageTitle from './PageTitle';
 import { Link } from 'react-router-dom';
 import emptyCartImage from '../assets/util/emptycart.png';
-import { useCart } from '../store/cart-context';
+// import { useCart } from '../store/cart-context';
 import CartTable from './CartTable';
-import { useAuth } from '../store/auth-context';
+
+import { useSelector } from 'react-redux';
+import { selectCartItems } from '../store/cart-slice';
+import { selectUser, selectIsAuthenticated } from '../store/auth-slice';
 
 export default function Cart() {
-  const { cart } = useCart();
-  const { isAuthenticated, user } = useAuth();
+  const cart = useSelector(selectCartItems);
+
+  const isAuthenticated = useSelector(selectCartItems);
+  const user = useSelector(selectUser);
 
   const isAddressIncomplete = useMemo(() => {
     if (!isAuthenticated) return false;

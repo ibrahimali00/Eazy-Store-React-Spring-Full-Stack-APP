@@ -4,6 +4,7 @@ import com.eazybytes.eazybytes.entity.Customer;
 import com.eazybytes.eazybytes.entity.Role;
 import com.eazybytes.eazybytes.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,6 +20,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
+@Profile("prod")
 @Component
 @RequiredArgsConstructor
 public class EazyStoreUsernamePwdAuthenticationProvider implements AuthenticationProvider {

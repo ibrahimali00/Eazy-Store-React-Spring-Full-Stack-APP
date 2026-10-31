@@ -14,6 +14,8 @@ import com.eazybytes.eazybytes.repository.ProductRepository;
 import com.eazybytes.eazybytes.service.IOrderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -57,23 +59,21 @@ public class OrderServiceImpl implements IOrderService {
     @Override
     public List<OrderResponseDto> getCustomerOrders() {
        Customer customer =  profileService.getAuthenticatedCustomer();
-      List<Order> orders =  orderRepository.findByCustomerOrderByCreatedAtDesc(customer);
+      List<Order> orders =  orderRepository.findOrdersByCustomerWithNativeQuery(customer.getCustomerId());
         return orders.stream().map(this::mapToOrderResponseDTO).collect(Collectors.toList());
     }
 
     @Override
     public List<OrderResponseDto> getAllPendingOrders() {
-        List<Order> orders = orderRepository.findByOrderStatus(ApplicationConstant.ORDER_STATUS_CREATED);
+        List<Order> orders = orderRepository.findOrdersByStausWithNativeQuery(ApplicationConstant.ORDER_STATUS_CREATED);
         return orders.stream().map(this::mapToOrderResponseDTO).collect(Collectors.toList());
     }
 
     @Override
-    public Order updateOrderStatus(Long orderId, String OrderStatus) {
-        Order order = orderRepository.findById(orderId).orElseThrow(
-                () -> new ResourceNotFoundException("Order", "OrderID", orderId.toString())
-        );
-        order.setOrderStatus(OrderStatus);
-        return orderRepository.save(order);
+    public int updateOrderStatus(Long orderId, String orderStatus) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        return orderRepository.updateOrderStatus(orderId , orderStatus , username  );
     }
 
     /**

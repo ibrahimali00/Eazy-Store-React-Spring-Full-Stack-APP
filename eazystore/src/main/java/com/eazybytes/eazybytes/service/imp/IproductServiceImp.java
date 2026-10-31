@@ -6,6 +6,7 @@ import com.eazybytes.eazybytes.repository.ProductRepository;
 import com.eazybytes.eazybytes.service.IproductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.BeanUtils;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class IproductServiceImp implements IproductService {
     private final ProductRepository productRepository;
 
     @Override
+    @Cacheable("products")
     public List<ProductDto> getProducts() {
         return productRepository.findAll().stream().map(this::transformToDto)
                 .collect(Collectors.toList());

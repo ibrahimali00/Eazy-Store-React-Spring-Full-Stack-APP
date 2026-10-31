@@ -1,6 +1,7 @@
 package com.eazybytes.eazybytes.controller;
 
 import com.eazybytes.eazybytes.dto.ContactDto;
+import com.eazybytes.eazybytes.dto.ContactInfoDto;
 import com.eazybytes.eazybytes.dto.ProductDto;
 import com.eazybytes.eazybytes.service.IContactService;
 import com.eazybytes.eazybytes.service.IproductService;
@@ -18,6 +19,8 @@ import java.util.List;
 public class ContactController {
 
     private final IContactService iContactService;
+    private final ContactInfoDto contactInfoDto;
+
 
 
     @PostMapping
@@ -28,5 +31,10 @@ public class ContactController {
          return ResponseEntity.status(HttpStatus.CREATED)
                     .body( "Request processed successfully");
 
+    }
+
+    @GetMapping
+    public ResponseEntity<ContactInfoDto> getInfoContact () {
+        return ResponseEntity.ok(contactInfoDto);
     }
 }

@@ -8,7 +8,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import React, { useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useRef } from 'react';
-import { useCart } from '../store/cart-context';
+
+import { useDispatch } from 'react-redux';
+import { addToCart } from '../store/cart-slice';
 
 export default function ProductDetail() {
   const location = useLocation();
@@ -19,11 +21,11 @@ export default function ProductDetail() {
   const [isHovering, setIsHovering] = useState(false);
   const [backgroundPosition, setBackgroundPosition] = useState('center');
 
-  const { addToCart } = useCart();
+  const dispatch = useDispatch();
 
   const handleAddToCart = function () {
     if (quantity < 1) return;
-    addToCart(product, quantity);
+    dispatch(addToCart({ product, quantity }));
   };
 
   const handleMouseMove = (e) => {
