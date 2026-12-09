@@ -1,2 +1,5 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+src/main/resources/application-local.properties
+src/main/resources/strip.properties
+.env
